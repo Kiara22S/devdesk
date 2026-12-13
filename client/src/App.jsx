@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { issueApi } from "./api";
+import Dashboard from "./components/Dashboard";
+import Filters from "./components/Filters";
 import IssueForm from "./components/IssueForm";
 import IssueList from "./components/IssueList";
 import "./App.css";
@@ -9,6 +11,7 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [filters, setFilters] = useState({ status: "all", priority: "all" });
 
   useEffect(() => {
     let ignore = false;
@@ -70,15 +73,24 @@ function App() {
     }
   }
 
+  // Keep only the issues that match both dropdowns.
+  const visibleIssues = issues.filter(
+    (issue) =>
+      (filters.status === "all" || issue.status === filters.status) &&
+      (filters.priority === "all" || issue.priority === filters.priority)
+  );
+
   return (
     <main className="app">
       <header>
         <h1>DevDesk Issues</h1>
       </header>
       {error && <div className="error" role="alert">{error}</div>}
+      <Dashboard issues={issues} />
       <IssueForm onCreate={createIssue} busy={busy} />
+      <Filters filters={filters} onChange={setFilters} />
       <IssueList
-        issues={issues}
+        issues={visibleIssues}
         loading={loading}
         onStatusChange={changeStatus}
         onDelete={deleteIssue}
