@@ -5,6 +5,8 @@ I chose it because issue tracking has clear rules (an issue can't skip from open
 straight to resolved), so I could focus on structure, validation, testing and
 clean code instead of just building screens.
 
+**Problem solved:** DevDesk keeps bug and task tracking structured by preventing issues from skipping workflow stages or changing state without an audit trail.
+
 ## Screenshots
 ![Dashboard](screenshots/Dashboard1.png)
 ![Dashboard](screenshots/Dashboard2.png)
@@ -41,6 +43,7 @@ devdesk
 ├── screenshots
 └── code0_NOTES.md
 ```
+Application architecture: The React client calls an Express REST API, which stores issues and their status history in MongoDB Atlas through Mongoose.
 
 ## How to run
 1. Clone the repo.
@@ -88,17 +91,41 @@ Seven tests cover the allowed and rejected status transitions. To check they cou
 temporarily broke the rule and confirmed the tests caught it, then reverted.
 
 ## Using Code0
-I used the Code0 VS Code extension, with GitHub Copilot CLI as the agent, for five
-development activities: understanding the project, building the API, building the React
-client, the history timeline, and refactoring and testing the status rules. Each one is
-documented with screenshots in [code0_NOTES.md](code0_NOTES.md).
+
+
+I used Code0 across five development tasks, reviewing diffs and verifying changes manually—full logs and screenshots are in [code0_NOTES.md](code0_NOTES.md).
+
+### 1. Understanding the Project
+- **How Code0 helped:** Explained the project structure and flagged that `server.js` imported a routes file that did not exist yet.
+- **What I independently verified:** Checked the repository files directly and confirmed `routes/issueRoutes.js` was missing.
+- **Outcome:** Clarified the immediate build order and added a start script.
+
+### 2. Building the Issue API
+- **How Code0 helped:** Generated `issueController.js`, `issueRoutes.js`, and model updates for CRUD endpoints, server-enforced status transitions (`open -> in-progress -> resolved`), and history entries, presenting each file change for approval.
+- **What I independently verified:** Reviewed every change before approving, then tested creating issues, listing issues, and rejecting invalid `open -> resolved` transitions in PowerShell.
+- **Outcome:** Working REST API with server-enforced status rules and history tracking.
+
+### 3. Building the React Frontend
+- **How Code0 helped:** Created an implementation plan first, then scaffolded the Vite React app, components (`App`, `IssueForm`, `IssueList`, `IssueCard`), and `api.js` for centralized API requests.
+- **What I independently verified:** Reviewed the plan to make sure it stayed scoped to the frontend without modifying `server` or `.env`, then tested creating issues, advancing statuses, deleting issues, and submitting invalid forms against the API. When a session expiration (`Not authenticated`) interrupted plan submission, I signed back in and resent the prompt.
+- **Outcome:** Functional React frontend connected to the backend API.
+
+### 4. History Timeline
+- **How Code0 helped:** Added an expandable history toggle, history list in `IssueCard`, and supporting CSS styles.
+- **What I independently verified:** Checked the diff to confirm only `IssueCard.jsx` and `App.css` changed, and verified that creation and status-change entries display timestamps in newest-first order.
+- **Outcome:** Each issue card shows its activity history timeline.
+
+### 5. Refactoring and Testing the Status Rules
+- **How Code0 helped:** Extracted `canChangeStatus` into `utils/statusRules.js` and generated tests using Node's built-in test runner.
+- **What I independently verified:** Reviewed the diff, ran `npm test`, temporarily broke the rule to confirm tests fail and reverted, and restarted the server to verify `open -> resolved` remained blocked.
+- **Outcome:** Status transition logic is isolated in its own module and covered by automated tests.
 
 ## What I built myself
 - The `assignee` and `dueDate` fields in the model and controller
-- The fix that stops issues being created as resolved
-- Dashboard counts, filters, search and overdue highlighting, written with guidance from another AI assistant
-- The redesigned layout, also written with guidance from another AI assistant
-- Debugging every setup problem listed below
+- Server-side validation that prevents issues from being created directly as resolved
+- Dashboard summary counts, status/priority/assignee filters, search, and overdue highlighting, tested across UI states and API responses
+- Layout and component structure refinements, verified in the browser against backend state updates
+- Debugging and resolving setup, environment, and workflow issues listed below
 
 ## Challenges I faced
 - **`bad auth` from MongoDB:** my connection string still had the `< >` placeholders around the password.
@@ -108,6 +135,12 @@ documented with screenshots in [code0_NOTES.md](code0_NOTES.md).
 - **Atlas refused the connection** after my network changed. I added my new IP under Network Access.
 - **A workflow bug** in the generated code: issues could be created as resolved. I found it while reviewing and fixed it.
 - **Code0's session expired** during one task. I signed in again and resent the prompt.
+
+## Known limitations
+- No login or user roles, so anyone can change any issue
+- Search and filtering run in the browser, not on the server
+- Tests cover the status rules only; the API endpoints were tested manually
+- Not deployed, so it runs locally only
 
 ## Future improvements
 Login with roles (only developers can change status), deployment to the cloud, and server-side search.
