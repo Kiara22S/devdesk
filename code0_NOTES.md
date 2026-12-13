@@ -28,3 +28,10 @@
 - What I checked myself: Reviewed the diff to confirm only IssueCard.jsx and App.css changed; tested that created and status-change entries appear with dates and that the newest shows first
 - Outcome: Each issue now shows its activity timeline
 - Screenshot: screenshots/activity4.png
+
+## Activity 5: Refactoring and testing the status rules
+- Asked Code0: Move the status transition rule into its own module and write automated tests for it using Node's built-in test runner
+- How it helped: Extracted canChangeStatus into utils/statusRules.js and generated tests for valid and invalid transitions
+- What I checked myself: Reviewed the diff; ran npm test; temporarily broke the rule to confirm the tests fail, then reverted; restarted the API and re-tested that open -> resolved is still rejected
+- Outcome: The status logic is isolated and covered by automated tests
+- Screenshot: screenshots/activity5.png

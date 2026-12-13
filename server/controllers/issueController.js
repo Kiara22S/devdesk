@@ -1,14 +1,8 @@
 const Issue = require("../models/Issue");
+const { canChangeStatus } = require("../utils/statusRules");
 
 const validStatuses = ["open", "in-progress", "resolved"];
 const validPriorities = ["low", "medium", "high"];
-
-// Only allow the documented issue status transitions.
-const canChangeStatus = (current, next) =>
-    current === next ||
-    (current === "open" && next === "in-progress") ||
-    (current === "in-progress" && next === "resolved") ||
-    (current === "resolved" && next === "open");
 
 exports.createIssue = async (req, res) => {
     try {
