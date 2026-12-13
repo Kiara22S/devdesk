@@ -5,7 +5,9 @@
 - How it helped: Gave a quick map of the files and spotted that server.js imports a routes file that didn't exist yet
 - What I checked myself: Compared its answer with my own code; confirmed in the folder that routes/issueRoutes.js was missing
 - Outcome: Knew what to build next; added a start script
-- Screenshot: screenshots/activity1.png
+- Screenshot: screenshots/Activity1.png
+              screenshots/activity1.2.png
+              screenshots/activity1.3png
 
 ## Activity 2: Building the issue API
 - Asked Code0: Create the controller and routes for create, list, update and delete with a server-enforced status flow (open -> in-progress -> resolved) and history entries
@@ -13,6 +15,7 @@
 - What I checked myself: Reviewed each change before allowing it; tested with PowerShell: created an issue, listed it, and confirmed that open -> resolved is rejected with an error
 - Outcome: Working CRUD API with status rules and history
 - Screenshot: screenshots/activity2.png
+              screenshots/activity2.1.png
 
 ## Activity 3: Building the React frontend
 - Asked Code0: Create a Vite React app in a client folder that lists issues from my API, has a form to create issues, shows only the valid next status button on each issue, supports delete, and shows API error messages
