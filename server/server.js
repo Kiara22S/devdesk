@@ -6,6 +6,7 @@ const cors = require("cors");
 const app = express();
 app.use(cors());
 app.use(express.json());
+app.use("/api/issues", require("./routes/issueRoutes"));
 
 app.get("/", (req, res) => res.send("DevDesk API is running"));
 
