@@ -84,7 +84,10 @@ export default function IssueCard({ issue, onStatusChange, onDelete, busy }) {
         <button
           type="button"
           className="delete"
-          onClick={() => onDelete(issue._id)}
+          onClick={() => {
+ 
+             if (window.confirm(`Delete "${issue.title}"?`)) onDelete(issue._id);
+             }}
           disabled={busy}
         >
           Delete
