@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 const nextStatuses = {
   open: { label: "Start progress", status: "in-progress" },
   "in-progress": { label: "Resolve", status: "resolved" },
@@ -14,8 +16,12 @@ function isOverdue(issue) {
 
 // Shows one issue and only its valid next status action.
 export default function IssueCard({ issue, onStatusChange, onDelete, busy }) {
+  const [historyOpen, setHistoryOpen] = useState(false);
   const next = nextStatuses[issue.status];
   const overdue = isOverdue(issue);
+  const history = [...(issue.history || [])].sort(
+    (a, b) => new Date(b.changedAt || 0) - new Date(a.changedAt || 0)
+  );
 
   return (
     <article className={`issue-card ${overdue ? "overdue" : ""}`}>
@@ -33,6 +39,37 @@ export default function IssueCard({ issue, onStatusChange, onDelete, busy }) {
             <span>Due: {new Date(issue.dueDate).toLocaleDateString()}</span>
           )}
         </div>
+        <section className="issue-history">
+          <button
+            type="button"
+            className="history-toggle"
+            onClick={() => setHistoryOpen((open) => !open)}
+            aria-expanded={historyOpen}
+          >
+            History
+          </button>
+          {historyOpen && (
+            <ul>
+              {history.length === 0 ? (
+                <li>No history entries.</li>
+              ) : (
+                history.map((entry, index) => (
+                  <li key={`${entry.changedAt}-${index}`}>
+                    <strong>{entry.action}</strong>
+                    {" — "}
+                    status: {entry.status}, priority: {entry.priority}
+                    {entry.changedAt && (
+                      <>
+                        {" — "}
+                        {new Date(entry.changedAt).toLocaleString()}
+                      </>
+                    )}
+                  </li>
+                ))
+              )}
+            </ul>
+          )}
+        </section>
       </div>
       <div className="issue-actions">
         {next && (

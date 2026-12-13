@@ -13,3 +13,18 @@
 - What I checked myself: Reviewed each change before allowing it; tested with PowerShell: created an issue, listed it, and confirmed that open -> resolved is rejected with an error
 - Outcome: Working CRUD API with status rules and history
 - Screenshot: screenshots/activity2.png
+
+## Activity 3: Building the React frontend
+- Asked Code0: Create a Vite React app in a client folder that lists issues from my API, has a form to create issues, shows only the valid next status button on each issue, supports delete, and shows API error messages
+- How it helped: Wrote an implementation plan first, then scaffolded the Vite app and the components (App, IssueForm, IssueList, IssueCard) and an api.js file that keeps the API URL in one place
+- What I checked myself: Read the plan before approving it and checked it didn't touch the server folder or .env; ran the app against my API and tested creating an issue, moving it through the statuses, deleting it, and submitting an invalid form
+- Challenge: Code0's session expired during the task ("Not authenticated"), so the plan could not be submitted; I signed in again and resent the prompt
+- Outcome: Working frontend connected to my backend
+- Screenshot: screenshots/activity3.png
+
+## Activity 4: History timeline
+- Asked Code0: Add an expandable History section to IssueCard that lists the issue's history entries, newest first
+- How it helped: Wrote the toggle and the history list in IssueCard and the CSS for it
+- What I checked myself: Reviewed the diff to confirm only IssueCard.jsx and App.css changed; tested that created and status-change entries appear with dates and that the newest shows first
+- Outcome: Each issue now shows its activity timeline
+- Screenshot: screenshots/activity4.png
