@@ -93,7 +93,8 @@ temporarily broke the rule and confirmed the tests caught it, then reverted.
 ## Using Code0
 
 
-I used Code0 across five development tasks, reviewing diffs and verifying changes manually—full logs and screenshots are in [code0_NOTES.md](code0_NOTES.md).
+I used Code0 across five development tasks, reviewing diffs and verifying changes manually.
+Full logs and screenshots are in [code0_NOTES.md](code0_NOTES.md).
 
 ### 1. Understanding the Project
 - **How Code0 helped:** Explained the project structure and flagged that `server.js` imported a routes file that did not exist yet.
