@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { issueApi } from "./api";
 import Dashboard from "./components/Dashboard";
 import Filters from "./components/Filters";
+import { GridIcon, ListIcon } from "./components/Icons";
 import IssueForm from "./components/IssueForm";
 import IssueList from "./components/IssueList";
 import "./App.css";
@@ -11,7 +12,14 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [filters, setFilters] = useState({ status: "all", priority: "all" });
+  const [page, setPage] = useState("dashboard");
+  const [filters, setFilters] = useState({
+    status: "all",
+    priority: "all",
+    search: "",
+    me: "",
+    mine: false,
+  });
 
   useEffect(() => {
     let ignore = false;
@@ -73,30 +81,63 @@ function App() {
     }
   }
 
-  // Keep only the issues that match both dropdowns.
+  // Keep only the issues that match every active filter.
+  const search = filters.search.trim().toLowerCase();
+  const me = filters.me.trim().toLowerCase();
   const visibleIssues = issues.filter(
     (issue) =>
       (filters.status === "all" || issue.status === filters.status) &&
-      (filters.priority === "all" || issue.priority === filters.priority)
+      (filters.priority === "all" || issue.priority === filters.priority) &&
+      (!search ||
+        issue.title.toLowerCase().includes(search) ||
+        (issue.description || "").toLowerCase().includes(search)) &&
+      (!filters.mine || !me || (issue.assignee || "").toLowerCase() === me)
   );
 
   return (
-    <main className="app">
-      <header>
-        <h1>DevDesk Issues</h1>
-      </header>
-      {error && <div className="error" role="alert">{error}</div>}
-      <Dashboard issues={issues} />
-      <IssueForm onCreate={createIssue} busy={busy} />
-      <Filters filters={filters} onChange={setFilters} />
-      <IssueList
-        issues={visibleIssues}
-        loading={loading}
-        onStatusChange={changeStatus}
-        onDelete={deleteIssue}
-        busy={busy}
-      />
-    </main>
+    <div className="layout">
+      <aside className="sidebar">
+        <div className="brand">DevDesk</div>
+        <button
+          type="button"
+          className={page === "dashboard" ? "nav active" : "nav"}
+          onClick={() => setPage("dashboard")}
+        >
+          <GridIcon /> Dashboard
+        </button>
+        <button
+          type="button"
+          className={page === "issues" ? "nav active" : "nav"}
+          onClick={() => setPage("issues")}
+        >
+          <ListIcon /> Issues
+        </button>
+      </aside>
+
+      <main className="content">
+        <header className="topbar">
+          <h1>{page === "dashboard" ? "Dashboard" : "Issues"}</h1>
+        </header>
+
+        {error && <div className="error" role="alert">{error}</div>}
+
+        {page === "dashboard" ? (
+          <Dashboard issues={issues} />
+        ) : (
+          <>
+            <IssueForm onCreate={createIssue} busy={busy} />
+            <Filters filters={filters} onChange={setFilters} />
+            <IssueList
+              issues={visibleIssues}
+              loading={loading}
+              onStatusChange={changeStatus}
+              onDelete={deleteIssue}
+              busy={busy}
+            />
+          </>
+        )}
+      </main>
+    </div>
   );
 }
 
